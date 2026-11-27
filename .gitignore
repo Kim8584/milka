@@ -1,0 +1,9 @@
+node_modules/
+dist/
+build/
+*.ptau
+*.zkey
+*.wtns
+*.r1cs
+.DS_Store
+.env

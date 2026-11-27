@@ -1,0 +1,35 @@
+{
+  "name": "milka",
+  "version": "0.1.0",
+  "description": "SnarkJS zero-knowledge proof generation and Solana verification utilities",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/index.ts",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "solana",
+    "snarkjs",
+    "zk-snarks",
+    "circom",
+    "groth16",
+    "zero-knowledge"
+  ],
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@solana/web3.js": "^3.2.1",
+    "bn.js": "^5.2.5",
+    "circomlibjs": "^0.1.7",
+    "snarkjs": "^0.7.6"
+  },
+  "devDependencies": {
+    "@types/bn.js": "^5.2.0",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
