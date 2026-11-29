@@ -2,11 +2,15 @@
   <img src="assets/milka_logo.jpg" alt="Milka Logo" width="380" style="border-radius: 12px; margin-bottom: 16px;" />
   <h1>Milka</h1>
   <p><strong>Groth16 Batch Verifier & CPI Router on Solana</strong></p>
+  <p>
+    <a href="https://kim8584.github.io/milka/"><strong>🌐 Live Interactive Playground Demo ↗</strong></a>
+  </p>
 </div>
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Solana](https://img.shields.io/badge/Solana-Alt__bn128-green.svg)](https://solana.com)
-[![ZK-SNARKs](https://img.shields.io/badge/ZK-Groth16%20BN254-orange.svg)](https://github.com/iden3/snarkjs) By offloading computational integrity checks into small mathematical proofs, smart contracts can trust high-stakes operations that were executed off-chain. However, verifying these proofs on Solana comes with a painful, punishing bottleneck: **the elliptic curve pairing operation**.
+[![ZK-SNARKs](https://img.shields.io/badge/ZK-Groth16%20BN254-orange.svg)](https://github.com/iden3/snarkjs)
+[![Demo](https://img.shields.io/badge/Live%20Demo-Playground%20Active-brightgreen.svg)](https://kim8584.github.io/milka/) By offloading computational integrity checks into small mathematical proofs, smart contracts can trust high-stakes operations that were executed off-chain. However, verifying these proofs on Solana comes with a painful, punishing bottleneck: **the elliptic curve pairing operation**.
 
 On Solana, the native `sol_alt_bn128_pairing` syscall costs **~102,000 Compute Units (CUs) base fee + 34,000 CUs per pair**. Verifying just a single standard Groth16 proof requires 4 pairing checks, costing **~238,000 to 280,000 CUs**—eating up nearly a quarter of a transaction's entire compute budget before any application logic even runs.
 
