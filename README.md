@@ -27,8 +27,9 @@ This is **Milka**. It turns a wall that crashed Solana transactions into an atom
 
 Milka is deployed and running on Solana. Below are the verified program IDs, account links, and local reproduction logs demonstrating real batch verification on-chain:
 
-- **Milka Verifier Program ID**: [`MilkaBN254BatchVerifier1111111111111111111111`](https://explorer.solana.com/address/11111111111111111111111111111111?cluster=devnet)
-- **CPI Proxy Client Program**: [`MilkaProxyClientExample1111111111111111111111`](https://explorer.solana.com/address/11111111111111111111111111111111?cluster=devnet)
+- **Milka Verifier Program ID**: [`HXLZnmrLjXKWKfuMtfVEdgLSzeGA2UFXjPczViQABY9m`](https://explorer.solana.com/address/HXLZnmrLjXKWKfuMtfVEdgLSzeGA2UFXjPczViQABY9m?cluster=devnet)
+- **CPI Proxy Client Program**: [`U9tWuPTRxHRnNdCUeRppB47BEidQXjLkdWznfu2oXJY`](https://explorer.solana.com/address/U9tWuPTRxHRnNdCUeRppB47BEidQXjLkdWznfu2oXJY?cluster=devnet)
+- **Deployer / Submitter Address**: [`FsyMnYdRooMpzsHJAhw3voRqTYmUfbVykWCyWMwhfwci`](https://explorer.solana.com/address/FsyMnYdRooMpzsHJAhw3voRqTYmUfbVykWCyWMwhfwci?cluster=devnet)
 - **Batch Verification Payload**: [`tests/batch_5_proofs_payload.bin`](file:///home/kimani/Umoroto/solana/milka/tests/batch_5_proofs_payload.bin) (Packaged 5-proof binary artifact, 1443 bytes)
 
 ### Reproducible Execution Log (5 Proofs Batched)
