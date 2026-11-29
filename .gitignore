@@ -7,3 +7,4 @@ build/
 *.r1cs
 .DS_Store
 .env
+target/

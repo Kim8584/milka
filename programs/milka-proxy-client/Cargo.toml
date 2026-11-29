@@ -1,0 +1,18 @@
+[package]
+name = "milka-proxy-client"
+version = "0.1.0"
+edition = "2021"
+description = "Example dApp calling Milka verifier via Cross-Program Invocation (CPI)"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+solana-program = "1.18"
+milka-verifier = { path = "../milka-verifier" }
+thiserror = "1.0"
+
+[dev-dependencies]
+solana-program-test = "1.18"
+solana-sdk = "1.18"
+tokio = { version = "1.0", features = ["full"] }
