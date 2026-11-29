@@ -211,22 +211,23 @@ We replace $4N$ heavy pairings with **cheap $G_1$ curve additions and scalar mul
 
 ---
 
-## Why This Matters: Rollups, Private Cash, and Business Models
+## Why This Matters: Rollups, Private Cash, and ZK Gaming
 
 In production systems, proof verification is never just about one toy proof:
 
-- **State Transitions & ZK Rollups:** Off-chain execution layers and rollups need to settle state roots by verifying 5 or more Groth16 proofs simultaneously, depending on how complex their state transition circuits are.
-- **Private Cash & Confidential Payments:** In a privacy protocol (like an on-chain mixer, confidential transfer pool, or private DEX), a user spending multiple shielded notes or proving ownership across disjoint merkle trees often needs 4 or more proofs for a single atomic transaction.
+- **State Transitions & ZK Rollups:** Off-chain execution layers and rollups need to settle state roots by verifying 5 or more Groth16 proofs simultaneously, depending on the complexity of their state transition circuits.
+- **Private Cash & Confidential Payments:** In a privacy protocol (such as an on-chain mixer, confidential transfer pool, or private DEX), a user spending multiple shielded notes or proving ownership across disjoint merkle trees often needs 4 or more proofs for a single atomic transaction.
+- **ZK Gaming & Fog-of-War Mechanics:** In multiplayer turn-based on-chain games (such as decentralized poker, battleships, or hidden-information strategy games), multiple players submit simultaneous moves or state disclosures in a single game tick, requiring 4, 5, or more proofs verified in the same block.
 
 Without Milka, these applications have to fragment their operations across a swarm of separate transactions—wasting fees, introducing latency, and destroying atomicity. Milka remediates this entirely, making multi-proof batch verification possible in one atomic block execution.
 
-### The Milka Business Model (Or Lack Thereof)
+### Protocol Economics
 
-Milka is strictly a public good and non-profit infrastructure. The contract charges **zero protocol fees** (`0%`). 
+Milka operates strictly as a public good and non-profit infrastructure. The contract charges zero protocol fees (0%). 
 
-Any fees you incur while using Milka are strictly the raw Solana validator compute units (CUs) and network gas required to execute the alt_bn128 syscalls. The verifying contract is free for everyone in the ecosystem to call via CPI.
+Any cost incurred when interacting with Milka is solely the native compute units (CUs) consumed by Solana's `sol_alt_bn128` syscalls. The verifying contract is open and free for any program on Solana to call via CPI.
 
-Obviously, this is peak Silicon Valley economics: spend months untangling elliptic curves, Miller loops, and Fiat-Shamir heuristics, deploy it to mainnet, and charge exactly zero dollars for it. Truly one of the finest business models ever conceived. If you want to support server costs or buy some actual Milka chocolate, reach out or star the repository.
+As far as revenue strategies go, building complex pairing aggregators on an L1 and giving away the execution for free is certainly a choice. My accountant has already pointed out that running a zero-margin cryptographic charity on Solana is unlikely to fund early retirement, but at least the Compute Units are cheap. If you find Milka useful, consider starring the repository or contributing upstream.
 
 ---
 
