@@ -10,8 +10,11 @@ use solana_program::{
     pubkey::Pubkey,
 };
 
-// Instruction discriminators
-pub const INSTRUCTION_VERIFY_BATCH: u8 = 0;
+// Custom error codes designed for coding agents & programmatic consumers
+pub const ERR_INVALID_INSTRUCTION_DATA: u32 = 1001; // Agent hint: Check payload packing order [instruction_id: 1B, num_proofs: 1B, signals_per_proof: 1B]
+pub const ERR_INVALID_ACCOUNT_DATA: u32     = 1002; // Agent hint: Verification key account data is smaller than minimum required 452 bytes (alpha + beta + gamma + delta + IC)
+pub const ERR_PAYLOAD_TOO_SHORT: u32        = 1003; // Agent hint: Instruction data buffer ran out before parsing all declared proof points or public signals
+pub const ERR_PROOF_VERIFICATION_FAILED: u32 = 1004; // Agent hint: The aggregated pairing equation failed (result != 1 in Fq12). One or more proofs or signals are mathematically invalid.
 
 entrypoint!(process_instruction);
 
@@ -21,15 +24,19 @@ pub fn process_instruction(
     instruction_data: &[u8],
 ) -> ProgramResult {
     if instruction_data.is_empty() {
-        return Err(ProgramError::InvalidInstructionData);
+        msg!("MilkaAgentErr[1001]: Instruction data is empty. Expected [instruction_discriminator: u8, ...]");
+        return Err(ProgramError::Custom(ERR_INVALID_INSTRUCTION_DATA));
     }
 
     match instruction_data[0] {
-        INSTRUCTION_VERIFY_BATCH => {
+        0 => {
             msg!("Milka: Processing verify_groth16_batch CPI");
             process_verify_batch(accounts, &instruction_data[1..])
         }
-        _ => Err(ProgramError::InvalidInstructionData),
+        _ => {
+            msg!("MilkaAgentErr[1001]: Unrecognized instruction discriminator byte at offset 0. Expected 0 for batch verification.");
+            Err(ProgramError::Custom(ERR_INVALID_INSTRUCTION_DATA))
+        }
     }
 }
 
