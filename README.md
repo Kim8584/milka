@@ -160,7 +160,13 @@ pub fn verify_user_batch(
 
 ---
 
-## 📐 The Cryptographic Proof & The Math Behind $N + 3$
+## The Cryptographic Proof and the Math Behind N + 3
+
+For developers and cryptographers who want to review the exact pairing economics, the Miller loop vs. Final Exponentiation breakdown, and how Solana's stateless memory model breaks the 1,232-byte MTU limit, see the in-depth specification:
+
+👉 **[Pairing Economics, Compute Mechanics, and the MTU Solution](docs/pairing_economics.md)**
+
+---
 
 ### Standard Groth16 Verification
 For a single proof $(A \in G_1, B \in G_2, C \in G_1)$ and public input linear combination $L_{pub} \in G_1$, the verifier checks:
