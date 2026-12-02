@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Milka Developers | SDK, CPI Integration &amp; Batch Simulator</title>
+  <link rel="icon" href="assets/milka_logo.jpg" type="image/jpeg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0b0618;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(139, 92, 246, 0.2), transparent),
+        radial-gradient(circle at 90% 40%, rgba(34, 211, 238, 0.08), transparent 45%);
+      color: #f1f5f9;
+    }
+    h1, h2, h3, .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.05;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .glow-green { box-shadow: 0 0 30px -5px rgba(34, 197, 94, 0.35); }
+    pre { tab-size: 2; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative">
+  <div class="grain-overlay"></div>
+
+  <!-- Top Navigation -->
+  <header class="border-b border-purple-900/50 bg-[#0b0618]/80 backdrop-blur-xl sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center space-x-3 group">
+        <img src="assets/milka_logo.jpg" alt="Milka Logo" class="w-10 h-10 rounded-xl border border-amber-400/50 shadow-md object-cover group-hover:scale-105 transition">
+        <div>
+          <span class="font-display text-xl font-bold tracking-tight text-white flex items-center gap-2">
+            MILKA <span class="text-[11px] bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full font-mono border border-purple-400/30">DEV HUB</span>
+          </span>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Rust CPI &amp; SnarkJS TypeScript SDK</p>
+        </div>
+      </a>
+
+      <!-- 3-Audience Page Switcher -->
+      <nav class="flex items-center bg-black/50 p-1 rounded-xl border border-purple-800/40 text-xs font-medium">
+        <a href="index.html" class="px-3.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/5 transition">
+          Overview
+        </a>
+        <a href="developers.html" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-purple-500 to-indigo-500 text-white font-bold shadow">
+          For Developers
+        </a>
+        <a href="cryptography.html" class="px-3.5 py-1.5 rounded-lg text-slate-300 hover:text-cyan-300 hover:bg-white/5 transition">
+          The Math
+        </a>
+      </nav>
+
+      <div class="hidden md:flex items-center space-x-3">
+        <a href="https://github.com/Kim8584/milka" target="_blank" class="text-xs text-slate-300 hover:text-white flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/10 hover:border-white/25 transition">
+          GitHub Repo
+        </a>
+        <a href="https://explorer.solana.com/address/HXLZnmrLjXKWKfuMtfVEdgLSzeGA2UFXjPczViQABY9m?cluster=devnet" target="_blank" class="px-3 py-1.5 rounded-lg bg-cyan-400/10 text-cyan-300 border border-cyan-400/30 text-xs font-mono hover:bg-cyan-400/20 transition">
+          Devnet Program ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-6 py-12 w-full space-y-16">
+
+    <!-- Dev Hero -->
+    <div class="max-w-3xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/80 border border-purple-500/30 text-xs text-purple-300 font-mono mb-4">
+        PAGE 2 &bull; BUILDERS &amp; CODING AGENTS
+      </div>
+      <h1 class="font-display text-3xl sm:text-5xl font-bold text-white tracking-tight mb-4">
+        Drop-in Groth16 Batching for <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400">Solana Programs</span>
+      </h1>
+      <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+        No custom pairing code. No endianness bugs. Serialize your Circom verification key once, pack SnarkJS proofs via <code class="mono text-amber-300">MilkaSDK</code>, and verify up to 14 proofs atomically via a 2-line Cross-Program Invocation (CPI).
+      </p>
+    </div>
+
+    <!-- Interactive Simulator -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Control Panel -->
+      <div class="lg:col-span-5 bg-purple-950/20 border border-purple-800/40 rounded-2xl p-6 backdrop-blur-md">
+        <h2 class="font-display text-lg font-semibold text-white mb-4 flex items-center justify-between">
+          <span>Batch Compute Simulator</span>
+          <span class="text-xs text-purple-400 font-mono">BN254 alt_bn128</span>
+        </h2>
+
+        <div class="mb-6">
+          <div class="flex justify-between items-center mb-2">
+            <label class="text-sm font-medium text-slate-300">Batch Size (N)</label>
+            <span id="proofCountDisplay" class="text-xl font-bold font-mono text-amber-300">5 Proofs</span>
+          </div>
+          <input type="range" id="proofSlider" min="1" max="14" value="5" step="1"
+                 class="w-full h-2 bg-purple-950 rounded-lg appearance-none cursor-pointer accent-amber-400">
+          <div class="flex justify-between text-xs text-slate-500 font-mono mt-1">
+            <span>1</span>
+            <span>3</span>
+            <span class="text-amber-400 font-bold">5</span>
+            <span>8</span>
+            <span>10</span>
+            <span>14 (Max)</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 mb-6 text-xs font-mono">
+          <button onclick="setProofs(1)" class="py-1.5 rounded bg-purple-900/30 hover:bg-purple-800/40 border border-purple-700/30 text-purple-300">1</button>
+          <button onclick="setProofs(3)" class="py-1.5 rounded bg-purple-900/30 hover:bg-purple-800/40 border border-purple-700/30 text-purple-300">3</button>
+          <button onclick="setProofs(5)" class="py-1.5 rounded bg-amber-400/20 border border-amber-400/60 text-amber-300 font-bold">5</button>
+          <button onclick="setProofs(12)" class="py-1.5 rounded bg-purple-900/30 hover:bg-purple-800/40 border border-purple-700/30 text-purple-300">12</button>
+        </div>
+
+        <div class="bg-black/50 rounded-xl p-4 border border-purple-950 space-y-2 text-xs font-mono text-slate-400 mb-6">
+          <div class="flex justify-between">
+            <span>Payload Size (1 sig/proof):</span>
+            <span id="payloadBytesDisplay" class="text-slate-200">1,443 bytes</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Single-Tx 1,232B MTU Check:</span>
+            <span id="mtuDisplay" class="text-amber-300">Scratchpad PDA</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Syscall Base + Per-Pair:</span>
+            <span class="text-slate-200">102k + (N+3)×34k CUs</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Solana Tx Ceiling:</span>
+            <span class="text-amber-400 font-bold">1,400,000 CUs</span>
+          </div>
+        </div>
+
+        <button id="runSimBtn" onclick="runSimulateVerification()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold flex items-center justify-center gap-2 shadow-lg transition">
+          <svg class="w-5 h-5 animate-spin hidden" id="spinner" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+          </svg>
+          <span id="btnText">Simulate Batch Verification</span>
+        </button>
+      </div>
+
+      <!-- Benchmark Meters & Terminal -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-rose-950/20 border border-rose-900/40 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs uppercase tracking-wider text-rose-400 font-mono font-semibold">Unbatched (4N)</span>
+              <span class="text-xs px-2 py-0.5 rounded font-mono bg-rose-900/60 text-rose-300">groth16-solana</span>
+            </div>
+            <div class="text-3xl font-extrabold font-mono text-white mb-1" id="standardCuDisplay">1,415,000 <span class="text-sm font-normal text-slate-400">CUs</span></div>
+            <div class="text-xs text-rose-300 font-mono mb-4" id="standardPairsDisplay">20 Pairings (5 × 4)</div>
+            <div class="w-full bg-black/60 rounded-full h-3 overflow-hidden border border-rose-900/50">
+              <div id="standardBar" class="bg-rose-500 h-full rounded-full transition-all duration-300" style="width: 100%;"></div>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-2 flex justify-between">
+              <span>Status:</span>
+              <span id="standardViable" class="text-rose-400 font-semibold font-mono">FAILS (&gt; 1.4M limit)</span>
+            </div>
+          </div>
+
+          <div class="bg-emerald-950/20 border border-emerald-900/40 rounded-2xl p-5 glow-green">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs uppercase tracking-wider text-emerald-400 font-mono font-semibold">Milka (N + 3)</span>
+              <span class="text-xs px-2 py-0.5 rounded font-mono bg-emerald-900/60 text-emerald-300 font-bold" id="savingsBadge">-58.7% SAVED</span>
+            </div>
+            <div class="text-3xl font-extrabold font-mono text-white mb-1" id="milkaCuDisplay">584,000 <span class="text-sm font-normal text-slate-400">CUs</span></div>
+            <div class="text-xs text-emerald-300 font-mono mb-4" id="milkaPairsDisplay">8 Pairings (5 + 3)</div>
+            <div class="w-full bg-black/60 rounded-full h-3 overflow-hidden border border-emerald-900/50">
+              <div id="milkaBar" class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: 41.7%;"></div>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-2 flex justify-between">
+              <span>Status:</span>
+              <span class="text-emerald-400 font-semibold font-mono">CONFIRMED (Single Tx)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-black/85 rounded-2xl border border-purple-900/50 overflow-hidden shadow-2xl">
+          <div class="bg-purple-950/40 px-4 py-2.5 border-b border-purple-900/40 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+              <span class="text-xs font-mono text-purple-300 ml-2">programs/milka-verifier/src/groth16_batch.rs</span>
+            </div>
+            <span class="text-xs text-slate-500 font-mono">sol_alt_bn128_pairing</span>
+          </div>
+          <pre id="terminalLogs" class="p-5 font-mono text-xs text-slate-300 overflow-x-auto leading-relaxed max-h-64">[INFO]  Milka Verifier v0.2.0 (Program: HXLZnmrLjXKWKfuMtfVEdgLSzeGA2UFXjPczViQABY9m)
+[INFO]  Loaded Verification Key: "multiplier" (452 bytes)
+[INFO]  Executing batch verification for N = 5 Groth16 proofs...
+[MATH]  Fiat-Shamir challenge scalars r_0..r_4 derived via Keccak256
+[MATH]  Pairing reduction: 4N (20 pairs) => N + 3 (8 pairs)
+[EXEC]  Syscall: sol_alt_bn128_pairing(8 pairs) => 374,000 CUs
+[EXEC]  Curve Scaling: sol_alt_bn128_group_op => 210,000 CUs
+[DONE]  Total Compute Units: 584,000 CUs (Under 1,400,000 CU ceiling)
+[STATE] Verification Result: SUCCESS (All 5 proofs confirmed atomically)</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Step Integration Code -->
+    <section class="space-y-6">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-wider text-amber-300">Integration Walkthrough</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">3 Steps From Circom to On-Chain CPI</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Step 1 -->
+        <div class="bg-purple-950/20 border border-purple-800/40 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-mono text-amber-300 font-bold">01 &bull; PARSE CIRCOM VK</span>
+              <button onclick="copyCode('code-vk', this)" class="text-[11px] font-mono px-2 py-1 rounded bg-white/5 hover:bg-white/15 text-slate-300">Copy</button>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">Convert SnarkJS <code class="mono text-slate-200">verification_key.json</code> into Solana big-endian coordinates and inverted G2 layout.</p>
+            <pre id="code-vk" class="bg-black/70 rounded-xl p-3.5 text-[11px] mono text-purple-200 overflow-x-auto leading-relaxed">import * as fs from "node:fs";
+import { serializeVerificationKey } from "milka";
+
+const vkJson = JSON.parse(
+  fs.readFileSync("circuits/verification_key.json", "utf8")
+);
+
+// 452+ byte buffer ready for PDA storage
+const vkBytes = serializeVerificationKey(vkJson);</pre>
+          </div>
+          <div class="mt-3 text-[11px] font-mono text-slate-500">src/sdk.ts &bull; serializeVerificationKey()</div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="bg-purple-950/20 border border-purple-800/40 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-mono text-cyan-300 font-bold">02 &bull; PACK N PROOFS</span>
+              <button onclick="copyCode('code-pack', this)" class="text-[11px] font-mono px-2 py-1 rounded bg-white/5 hover:bg-white/15 text-slate-300">Copy</button>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">Generate Groth16 proofs with SnarkJS and pack all points + signals into a single instruction buffer.</p>
+            <pre id="code-pack" class="bg-black/70 rounded-xl p-3.5 text-[11px] mono text-cyan-200 overflow-x-auto leading-relaxed">import * as snarkjs from "snarkjs";
+import { MilkaSDK } from "milka";
+
+const batch = await Promise.all(
+  inputs.map((i) => snarkjs.groth16.fullProve(i, wasm, zkey))
+);
+
+// Packs [0x00, N, M, proofs..., signals...]
+const batchPayload = MilkaSDK.packBatchPayload(batch);</pre>
+          </div>
+          <div class="mt-3 text-[11px] font-mono text-slate-500">src/sdk.ts &bull; MilkaSDK.packBatchPayload()</div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="bg-purple-950/20 border border-purple-800/40 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-mono text-emerald-300 font-bold">03 &bull; RUST CPI CALL</span>
+              <button onclick="copyCode('code-cpi', this)" class="text-[11px] font-mono px-2 py-1 rounded bg-white/5 hover:bg-white/15 text-slate-300">Copy</button>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">Delegate verification from your Anchor or native Solana program in 15 lines. Aborts atomically on invalid proofs.</p>
+            <pre id="code-cpi" class="bg-black/70 rounded-xl p-3.5 text-[11px] mono text-emerald-200 overflow-x-auto leading-relaxed">let cpi_ix = Instruction {
+    program_id: *milka_verifier.key,
+    accounts: vec![
+        AccountMeta::new_readonly(*vk_account.key, false),
+    ],
+    data: batch_payload,
+};
+
+invoke(&cpi_ix, &[milka_verifier.clone(), vk_account.clone()])?;
+// All N proofs verified. Continue state settlement.</pre>
+          </div>
+          <div class="mt-3 text-[11px] font-mono text-slate-500">programs/milka-proxy-client/src/lib.rs</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Binary Wire Spec & Agent-First Errors -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- Wire Layout -->
+      <div class="lg:col-span-5 bg-black/50 border border-purple-900/50 rounded-2xl p-6">
+        <h3 class="font-display text-lg font-bold text-white mb-2">Instruction Wire Layout</h3>
+        <p class="text-xs text-slate-400 mb-4">Zero-copy slice format parsed without Borsh or heap allocations inside <code class="mono text-purple-300">process_verify_batch</code>.</p>
+        <div class="space-y-2 text-xs font-mono">
+          <div class="flex justify-between p-2.5 rounded-lg bg-purple-950/40 border border-purple-800/40">
+            <span class="text-amber-300">[0] discriminator</span>
+            <span class="text-slate-300">1 byte (0x00 = verify_batch)</span>
+          </div>
+          <div class="flex justify-between p-2.5 rounded-lg bg-purple-950/40 border border-purple-800/40">
+            <span class="text-amber-300">[1] num_proofs (N)</span>
+            <span class="text-slate-300">1 byte (u8)</span>
+          </div>
+          <div class="flex justify-between p-2.5 rounded-lg bg-purple-950/40 border border-purple-800/40">
+            <span class="text-amber-300">[2] signals_per_proof (M)</span>
+            <span class="text-slate-300">1 byte (u8)</span>
+          </div>
+          <div class="flex justify-between p-2.5 rounded-lg bg-purple-950/40 border border-purple-800/40">
+            <span class="text-cyan-300">[3..3+256N] proof points</span>
+            <span class="text-slate-300">A(64B) + B(128B) + C(64B) each</span>
+          </div>
+          <div class="flex justify-between p-2.5 rounded-lg bg-purple-950/40 border border-purple-800/40">
+            <span class="text-emerald-300">[..+32NM] public signals</span>
+            <span class="text-slate-300">32-byte big-endian scalars</span>
+          </div>
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-white/10 text-xs">
+          <div class="text-slate-400 mb-1.5 font-semibold">Reproduce Local Benchmark:</div>
+          <code class="block bg-black/80 p-3 rounded-lg mono text-[11px] text-emerald-300">
+            ./scripts/setup_circuit.sh &amp;&amp; npx tsx tests/e2e_verification_test.ts
+          </code>
+        </div>
+      </div>
+
+      <!-- Agent-First Error Codes -->
+      <div class="lg:col-span-7 bg-black/50 border border-purple-900/50 rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-display text-lg font-bold text-white">Deterministic Errors for Coding Agents</h3>
+          <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">Agent-Ready</span>
+        </div>
+        <p class="text-xs text-slate-400 mb-4">Milka emits structured <code class="mono text-cyan-300">MilkaAgentErr[code]</code> logs and custom error codes so AI agents can self-correct malformed payloads or VK accounts autonomously.</p>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-purple-900/60 text-slate-400 font-mono">
+                <th class="py-2 pr-3">Code</th>
+                <th class="py-2 pr-3">Constant</th>
+                <th class="py-2">Corrective Agent Hint</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5 text-slate-300">
+              <tr>
+                <td class="py-2.5 pr-3 font-mono text-amber-300 font-bold">1001</td>
+                <td class="py-2.5 pr-3 font-mono text-[11px]">ERR_INVALID_INSTRUCTION_DATA</td>
+                <td class="py-2.5 text-slate-400">Check payload packing order: <code class="mono text-slate-200">[0x00, num_proofs, signals_per_proof]</code>.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono text-amber-300 font-bold">1002</td>
+                <td class="py-2.5 pr-3 font-mono text-[11px]">ERR_INVALID_ACCOUNT_DATA</td>
+                <td class="py-2.5 text-slate-400">VK account data is smaller than required 452-byte header (alpha + beta + gamma + delta + IC).</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono text-amber-300 font-bold">1003</td>
+                <td class="py-2.5 pr-3 font-mono text-[11px]">ERR_PAYLOAD_TOO_SHORT</td>
+                <td class="py-2.5 text-slate-400">Instruction data buffer ended before reading all declared proof points or public signals.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono text-rose-400 font-bold">1004</td>
+                <td class="py-2.5 pr-3 font-mono text-[11px]">ERR_PROOF_VERIFICATION_FAILED</td>
+                <td class="py-2.5 text-slate-400">Aggregated pairing check != 1 in Fq12. Verify G2 endianness inversion or signal order.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-5 p-3.5 rounded-xl bg-purple-950/30 border border-purple-800/40 text-xs font-mono flex flex-wrap gap-4 justify-between">
+          <div>
+            <span class="text-slate-400">Verifier ID:</span>
+            <a href="https://explorer.solana.com/address/HXLZnmrLjXKWKfuMtfVEdgLSzeGA2UFXjPczViQABY9m?cluster=devnet" target="_blank" class="text-cyan-300 hover:underline">HXLZnmrLjXKWKfuMtfVEdgLSzeGA2UFXjPczViQABY9m</a>
+          </div>
+          <div>
+            <span class="text-slate-400">Proxy Client:</span>
+            <a href="https://explorer.solana.com/address/U9tWuPTRxHRnNdCUeRppB47BEidQXjLkdWznfu2oXJY?cluster=devnet" target="_blank" class="text-amber-300 hover:underline">U9tWuPTRxHRnNdCUeRppB47BEidQXjLkdWznfu2oXJY</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Page Nav -->
+    <section class="flex flex-col sm:flex-row justify-between gap-4 pt-6 border-t border-purple-900/50">
+      <a href="index.html" class="px-5 py-3 rounded-xl bg-purple-950/30 border border-purple-800/40 hover:border-amber-400/50 text-sm font-medium text-slate-200 transition">
+        ← Back to Investor Overview
+      </a>
+      <a href="cryptography.html" class="px-5 py-3 rounded-xl bg-cyan-950/30 border border-cyan-500/40 hover:border-cyan-400 text-sm font-semibold text-cyan-300 transition">
+        Next: Cryptographic Math &amp; Pairing Economics →
+      </a>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-purple-900/50 bg-black/70 py-6 mt-12">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-4">
+      <div>Milka &bull; Apache-2.0 Open Source &bull; 0% Protocol Fee</div>
+      <div class="flex items-center space-x-5">
+        <a href="index.html" class="hover:text-white">Overview</a>
+        <a href="developers.html" class="text-purple-300">Developers</a>
+        <a href="cryptography.html" class="hover:text-cyan-300">Cryptography</a>
+        <a href="https://github.com/Kim8584/milka" target="_blank" class="hover:text-white">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const slider = document.getElementById('proofSlider');
+    const proofCountDisplay = document.getElementById('proofCountDisplay');
+    const payloadBytesDisplay = document.getElementById('payloadBytesDisplay');
+    const mtuDisplay = document.getElementById('mtuDisplay');
+    const standardCuDisplay = document.getElementById('standardCuDisplay');
+    const standardPairsDisplay = document.getElementById('standardPairsDisplay');
+    const standardBar = document.getElementById('standardBar');
+    const standardViable = document.getElementById('standardViable');
+
+    const milkaCuDisplay = document.getElementById('milkaCuDisplay');
+    const milkaPairsDisplay = document.getElementById('milkaPairsDisplay');
+    const milkaBar = document.getElementById('milkaBar');
+    const savingsBadge = document.getElementById('savingsBadge');
+    const terminalLogs = document.getElementById('terminalLogs');
+
+    function calculateMetrics(n) {
+      const standardPairs = n * 4;
+      const standardCu = (n * 238000) + (n * 45000);
+      const milkaPairs = n + 3;
+      const milkaSyscallCu = 102000 + (milkaPairs * 34000);
+      const milkaCurveMath = n * 42000;
+      const milkaCu = milkaSyscallCu + milkaCurveMath;
+      const savings = ((standardCu - milkaCu) / standardCu * 100).toFixed(1);
+      const payloadBytes = 3 + (n * 256) + (n * 32);
+      return { n, standardPairs, standardCu, milkaPairs, milkaSyscallCu, milkaCurveMath, milkaCu, savings, payloadBytes };
+    }
+
+    function updateUI(n) {
+      const m = calculateMetrics(n);
+      proofCountDisplay.textContent = `${m.n} Proof${m.n > 1 ? 's' : ''}`;
+      payloadBytesDisplay.textContent = `${m.payloadBytes.toLocaleString()} bytes`;
+      mtuDisplay.textContent = m.payloadBytes <= 1232 ? 'Fits 1,232B Direct Tx' : 'Scratchpad PDA Buffer';
+      mtuDisplay.className = m.payloadBytes <= 1232 ? 'text-emerald-400 font-semibold' : 'text-amber-300 font-semibold';
+
+      standardCuDisplay.innerHTML = `${m.standardCu.toLocaleString()} <span class="text-sm font-normal text-slate-400">CUs</span>`;
+      standardPairsDisplay.textContent = `${m.standardPairs} Pairings (${m.n} × 4)`;
+      const standardPct = Math.min(100, Math.round((m.standardCu / 1400000) * 100));
+      standardBar.style.width = `${standardPct}%`;
+
+      if (m.standardCu > 1400000) {
+        standardViable.innerHTML = `<span class="text-rose-400 font-semibold font-mono">FAILS (&gt; 1.4M limit)</span>`;
+        standardBar.className = "bg-rose-600 h-full rounded-full transition-all duration-300";
+      } else {
+        standardViable.innerHTML = `<span class="text-amber-400 font-semibold font-mono">VIABLE (High CU)</span>`;
+        standardBar.className = "bg-amber-500 h-full rounded-full transition-all duration-300";
+      }
+
+      milkaCuDisplay.innerHTML = `${m.milkaCu.toLocaleString()} <span class="text-sm font-normal text-slate-400">CUs</span>`;
+      milkaPairsDisplay.textContent = `${m.milkaPairs} Pairings (${m.n} + 3)`;
+      const milkaPct = Math.min(100, Math.round((m.milkaCu / 1400000) * 100));
+      milkaBar.style.width = `${milkaPct}%`;
+
+      savingsBadge.textContent = m.n === 1 ? 'BASELINE (4 PAIRS)' : `-${m.savings}% SAVED`;
+    }
+
+    function setProofs(val) {
+      slider.value = val;
+      updateUI(val);
+    }
+
+    slider.addEventListener('input', (e) => updateUI(parseInt(e.target.value)));
+
+    function runSimulateVerification() {
+      const n = parseInt(slider.value);
+      const m = calculateMetrics(n);
+      const btn = document.getElementById('runSimBtn');
+      const spinner = document.getElementById('spinner');
+      const btnText = document.getElementById('btnText');
+
+      spinner.classList.remove('hidden');
+      btnText.textContent = "Verifying via sol_alt_bn128_pairing...";
+      btn.disabled = true;
+
+      setTimeout(() => {
+        spinner.classList.add('hidden');
+        btnText.textContent = "Simulate Batch Verification";
+        btn.disabled = false;
+
+        terminalLogs.textContent =
+`[INFO]  Milka Verifier on Solana Devnet (Program: HXLZnmrLjXKWKfuMtfVEdgLSzeGA2UFXjPczViQABY9m)
+[INFO]  Received request to batch-verify ${m.n} Groth16 proofs via CPI (${m.payloadBytes} bytes)
+[MATH]  Deriving Fiat-Shamir pseudorandom challenge scalars r_0..r_${m.n - 1} via Keccak256
+[MATH]  Bilinear factoring: ${m.standardPairs} pairings collapsed to ${m.milkaPairs} pairings (N + 3)
+[EXEC]  Syscall: sol_alt_bn128_pairing(${m.milkaPairs} pairs) => ${m.milkaSyscallCu.toLocaleString()} CUs
+[EXEC]  Curve Scaling: sol_alt_bn128_group_op => ${m.milkaCurveMath.toLocaleString()} CUs
+[STAT]  Total Compute Units Consumed: ${m.milkaCu.toLocaleString()} CUs
+[STAT]  Solana 1.4M Limit Margin: ${(1400000 - m.milkaCu).toLocaleString()} CUs remaining
+[DONE]  SUCCESS: All ${m.n} proofs verified atomically in a single block!`;
+      }, 550);
+    }
+
+    function copyCode(id, btn) {
+      const text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text);
+      const orig = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = orig, 1500);
+    }
+
+    updateUI(5);
+  </script>
+</body>
+</html>

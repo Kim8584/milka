@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Milka Cryptography | Pairing Economics, Fiat-Shamir &amp; N + 3 Proof</title>
+  <link rel="icon" href="assets/milka_logo.jpg" type="image/jpeg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <!-- KaTeX for crisp mathematical typesetting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0b0618;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(34, 211, 238, 0.14), transparent),
+        radial-gradient(circle at 15% 40%, rgba(139, 92, 246, 0.14), transparent 45%);
+      color: #e2e8f0;
+    }
+    h1, h2, h3, .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.05;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .math-card {
+      background: rgba(15, 9, 30, 0.85);
+      border: 1px solid rgba(34, 211, 238, 0.22);
+      box-shadow: 0 20px 45px -18px rgba(0, 0, 0, 0.85);
+    }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.4rem 0; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative">
+  <div class="grain-overlay"></div>
+
+  <!-- Top Navigation -->
+  <header class="border-b border-purple-900/50 bg-[#0b0618]/80 backdrop-blur-xl sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center space-x-3 group">
+        <img src="assets/milka_logo.jpg" alt="Milka Logo" class="w-10 h-10 rounded-xl border border-amber-400/50 shadow-md object-cover group-hover:scale-105 transition">
+        <div>
+          <span class="font-display text-xl font-bold tracking-tight text-white flex items-center gap-2">
+            MILKA <span class="text-[11px] bg-cyan-400/15 text-cyan-300 px-2 py-0.5 rounded-full font-mono border border-cyan-400/30">BN254 MATH</span>
+          </span>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Pairing Economics &amp; Soundness Proofs</p>
+        </div>
+      </a>
+
+      <!-- 3-Audience Page Switcher -->
+      <nav class="flex items-center bg-black/50 p-1 rounded-xl border border-purple-800/40 text-xs font-medium">
+        <a href="index.html" class="px-3.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/5 transition">
+          Overview
+        </a>
+        <a href="developers.html" class="px-3.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/5 transition">
+          For Developers
+        </a>
+        <a href="cryptography.html" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-cyan-400 to-teal-400 text-slate-950 font-bold shadow">
+          The Math
+        </a>
+      </nav>
+
+      <div class="hidden md:flex items-center space-x-3">
+        <a href="https://github.com/Kim8584/milka" target="_blank" class="text-xs text-slate-300 hover:text-white flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/10 hover:border-white/25 transition">
+          GitHub Repo
+        </a>
+        <a href="https://explorer.solana.com/address/HXLZnmrLjXKWKfuMtfVEdgLSzeGA2UFXjPczViQABY9m?cluster=devnet" target="_blank" class="px-3 py-1.5 rounded-lg bg-cyan-400/10 text-cyan-300 border border-cyan-400/30 text-xs font-mono hover:bg-cyan-400/20 transition">
+          Devnet Program ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-6 py-12 w-full space-y-16">
+
+    <!-- Crypto Header -->
+    <header class="space-y-4 border-b border-white/10 pb-10">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-400/30 text-xs text-cyan-300 font-mono">
+        PAGE 3 &bull; CRYPTOGRAPHIC SPECIFICATION
+      </div>
+      <h1 class="font-display text-3xl sm:text-5xl font-bold text-white tracking-tight">
+        Pairing Economics, Random Linear Combinations, &amp; Solana Constraints
+      </h1>
+      <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+        An engineering analysis of BN254 bilinear pairings on Solana’s BPF runtime: why multi-pairings share a single Final Exponentiation, why precomputing $e(\alpha, \beta) \in \mathbb{F}_{q^{12}}$ fails inside the syscall boundary, and how Milka collapses $4N$ pairings into $N + 3$ with Schwartz-Zippel soundness.
+      </p>
+    </header>
+
+    <!-- Section 1: Anatomy of a Pairing -->
+    <section class="space-y-6">
+      <h2 class="font-display text-2xl font-bold text-white">1. Anatomy of a BN254 Pairing: Miller Loops vs. Final Exponentiation</h2>
+      <p class="text-slate-300 leading-relaxed">
+        An Optimal Ate pairing $e: \mathbb{G}_1 \times \mathbb{G}_2 \to \mathbb{G}_T \subset \mathbb{F}_{q^{12}}^*$ executes two phases:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="math-card rounded-2xl p-6">
+          <div class="text-xs font-mono text-cyan-300 uppercase mb-2">Phase A &bull; Linear in Pair Count</div>
+          <h3 class="font-display text-lg font-bold text-white mb-2">The Miller Loop</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Iterates over the binary representation of the BN254 loop parameter, evaluating tangent and chord line functions on $Q \in \mathbb{G}_2$ at point $P \in \mathbb{G}_1$ to accumulate a target element in $\mathbb{F}_{q^{12}}$.
+          </p>
+          <div class="mt-4 text-xs font-mono text-cyan-300">Solana Syscall Cost: 34,000 CUs per pair</div>
+        </div>
+        <div class="math-card rounded-2xl p-6">
+          <div class="text-xs font-mono text-amber-300 uppercase mb-2">Phase B &bull; ~60–70% of Pairing Compute</div>
+          <h3 class="font-display text-lg font-bold text-white mb-2">The Final Exponentiation</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Raises the Miller loop product to the large power $\lambda = \frac{q^{12} - 1}{r}$, projecting the equivalence class into the $r$-th roots of unity to enforce bilinearity across the product.
+          </p>
+          <div class="mt-4 text-xs font-mono text-amber-300">Solana Syscall Base Cost: 102,000 CUs (once per call)</div>
+        </div>
+      </div>
+
+      <div class="math-card rounded-2xl p-6">
+        <div class="text-sm text-slate-300 mb-3">
+          Because the validator's native <code class="mono text-cyan-300">sol_alt_bn128_pairing</code> syscall multiplies all $K$ Miller loop outputs in $\mathbb{F}_{q^{12}}$ and runs <strong>only one Final Exponentiation</strong> at the end, the runtime fee formula is:
+        </div>
+        <div class="text-center text-white text-lg">
+          $$\text{Pairing CU Cost}(K) = 102{,}000 + (K \times 34{,}000)$$
+        </div>
+        <div class="mt-4 pt-4 border-t border-white/10 text-xs text-slate-400 leading-relaxed">
+          <strong class="text-slate-200">Why you cannot precompute $e(\alpha, \beta) \in \mathbb{F}_{q^{12}}$ on Solana:</strong>
+          The syscall is an all-or-nothing boolean check returning <code class="mono">0</code> or <code class="mono">1</code>—it never exposes intermediate $\mathbb{F}_{q^{12}}$ values, and Solana provides no native $\mathbb{F}_{q^{12}}$ multiplication syscall. Computing 384-byte extension-field arithmetic in BPF bytecode would cost far more than passing $(\alpha, \beta)$ directly into the shared Final Exponentiation.
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Standard Groth16 & Cancellation Attack -->
+    <section class="space-y-6">
+      <h2 class="font-display text-2xl font-bold text-white">2. Why Naive Batching Fails: The Cancellation Attack</h2>
+      <p class="text-slate-300 leading-relaxed">
+        For a single Groth16 proof $\pi = (A \in \mathbb{G}_1, B \in \mathbb{G}_2, C \in \mathbb{G}_1)$ and public inputs $\{w_i\}$, let $L_{\text{pub}} = IC_0 + \sum_{i=1}^m w_i \cdot IC_i$. Verification checks:
+      </p>
+      <div class="math-card rounded-2xl p-5 text-white">
+        $$e(-A, B) \cdot e(\alpha, \beta) \cdot e(L_{\text{pub}}, \gamma) \cdot e(C, \delta) \stackrel{?}{=} 1 \in \mathbb{F}_{q^{12}}^*$$
+      </div>
+      <div class="bg-rose-950/20 border border-rose-500/35 rounded-2xl p-6 space-y-3">
+        <div class="text-xs font-mono text-rose-300 uppercase font-bold">Soundness Vulnerability Without Randomness</div>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Suppose a verifier attempts to batch two proofs $\pi_1, \pi_2$ by simply multiplying their pairing equations together directly without random weights:
+        </p>
+        <div class="text-white">
+          $$\left(\prod_{j=1}^{2} e(-A_j, B_j)\right) \cdot e(2\alpha, \beta) \cdot e(L_{\text{pub},1} + L_{\text{pub},2}, \gamma) \cdot e(C_1 + C_2, \delta) \stackrel{?}{=} 1$$
+        </div>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          A malicious prover can forge an invalid proof $\pi_1$ whose pairing evaluates to an arbitrary non-identity element $k \neq 1$, and construct a second invalid proof $\pi_2$ evaluating to its inverse $k^{-1}$. Their product satisfies $k \cdot k^{-1} = 1$, tricking the contract into accepting two fraudulent proofs.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 3: Random Linear Combination & Interactive Bilinear Folding -->
+    <section class="space-y-6">
+      <h2 class="font-display text-2xl font-bold text-white">3. Random Linear Combinations: From $4N$ to $N + 3$</h2>
+      <p class="text-slate-300 leading-relaxed">
+        Milka defeats cancellation attacks by binding every equation to unpredictable challenge scalars $r_1, \dots, r_N$ generated on-chain via Fiat-Shamir:
+      </p>
+      <div class="math-card rounded-2xl p-6 space-y-4">
+        <div class="text-white">
+          $$\text{seed} = \text{Keccak256}\!\left(A_1, B_1, C_1, \vec{w}_1, \dots, A_N, B_N, C_N, \vec{w}_N\right), \quad r_j = \text{Keccak256}(\text{seed} \,\|\, j) \bmod r_{\text{BN254}}$$
+        </div>
+        <p class="text-sm text-slate-300">
+          By the <strong>Schwartz-Zippel Lemma</strong>, since the prover cannot adaptively choose proof points after observing $r_j$, the probability that invalid proofs satisfy the combined equation is bounded by:
+        </p>
+        <div class="text-cyan-300">
+          $$\text{Soundness Error} \le \frac{d}{r} \approx \frac{1}{2^{254}} \approx 0$$
+        </div>
+      </div>
+
+      <!-- Interactive Term-by-Term Bilinearity Stepper -->
+      <div class="math-card rounded-2xl p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-mono text-cyan-300 uppercase">Interactive Derivation</div>
+            <h3 class="font-display text-lg font-bold text-white">Watch How $4N$ Terms Collapse to $N + 3$</h3>
+          </div>
+          <div class="flex gap-2 text-xs font-mono">
+            <button onclick="setStep(0)" id="step-0" class="px-3 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-bold">1. Combined</button>
+            <button onclick="setStep(1)" id="step-1" class="px-3 py-1.5 rounded-lg bg-white/5 text-slate-300 hover:text-white">2. Bilinearity</button>
+            <button onclick="setStep(2)" id="step-2" class="px-3 py-1.5 rounded-lg bg-white/5 text-slate-300 hover:text-white">3. Final N + 3</button>
+          </div>
+        </div>
+
+        <div id="stepContent" class="bg-black/60 rounded-xl p-5 border border-white/10 min-h-[140px] flex flex-col justify-center">
+          <div id="step-view-0">
+            <div class="text-xs font-mono text-slate-400 mb-2">Step 1: Raise each proof verification equation to its Fiat-Shamir challenge $r_j$ and multiply:</div>
+            <div class="text-white text-base">$$\prod_{j=1}^{N} \left( e(-A_j, B_j) \cdot e(\alpha, \beta) \cdot e(L_{\text{pub}, j}, \gamma) \cdot e(C_j, \delta) \right)^{r_j} \stackrel{?}{=} 1$$</div>
+          </div>
+          <div id="step-view-1" class="hidden">
+            <div class="text-xs font-mono text-slate-400 mb-2">Step 2: Apply pairing bilinearity $e(P, Q)^r = e(rP, Q)$ and group shared $\mathbb{G}_2$ points ($\beta, \gamma, \delta$):</div>
+            <div class="text-white text-base">$$\left(\prod_{j=1}^{N} e(-r_j A_j, B_j)\right) \cdot e\!\left(\left(\sum_{j=1}^N r_j\right)\alpha,\, \beta\right) \cdot e\!\left(\sum_{j=1}^N r_j L_{\text{pub},j},\, \gamma\right) \cdot e\!\left(\sum_{j=1}^N r_j C_j,\, \delta\right) \stackrel{?}{=} 1$$</div>
+          </div>
+          <div id="step-view-2" class="hidden">
+            <div class="text-xs font-mono text-emerald-300 mb-2">Step 3: Aggregate $\mathbb{G}_1$ sums via cheap syscall MSM, leaving only $N + 3$ pairs for the pairing check:</div>
+            <div class="text-emerald-300 text-base">$$\text{Pairs} = \underbrace{N\text{ cross terms } (-r_j A_j, B_j)}_{N} \;+\; \underbrace{(\text{Agg}_\alpha, \beta)}_{1} \;+\; \underbrace{(\text{Agg}_L, \gamma)}_{1} \;+\; \underbrace{(\text{Agg}_C, \delta)}_{1} = \mathbf{N + 3}$$</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Compute Cost Table -->
+    <section class="space-y-6">
+      <h2 class="font-display text-2xl font-bold text-white">4. Exact Solana Compute Unit Scaling</h2>
+      <p class="text-slate-300 text-sm">
+        Each additional batched proof adds one Miller loop ($34{,}000\text{ CUs}$) plus $\mathbb{G}_1$ scalar multiplications via <code class="mono text-cyan-300">sol_alt_bn128_group_op</code> ($12{,}000\text{ CUs}$ mul, $3{,}000\text{ CUs}$ add), rather than repeating the $238{,}000\text{ CU}$ single-proof pairing overhead.
+      </p>
+
+      <div class="overflow-x-auto math-card rounded-2xl p-2">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-white/10 text-slate-400 font-mono">
+              <th class="p-3">Batch Size ($N$)</th>
+              <th class="p-3">Standard Pairs ($4N$)</th>
+              <th class="p-3">Milka Pairs ($N+3$)</th>
+              <th class="p-3">Standard CUs</th>
+              <th class="p-3">Milka CUs</th>
+              <th class="p-3">Savings</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-white/5 font-mono">
+            <tr>
+              <td class="p-3 text-white font-bold">1 Proof</td>
+              <td class="p-3 text-slate-400">4</td>
+              <td class="p-3 text-cyan-300">4</td>
+              <td class="p-3 text-slate-300">~283,000</td>
+              <td class="p-3 text-slate-300">~283,000</td>
+              <td class="p-3 text-slate-400">0% (Parity)</td>
+            </tr>
+            <tr>
+              <td class="p-3 text-white font-bold">2 Proofs</td>
+              <td class="p-3 text-slate-400">8</td>
+              <td class="p-3 text-cyan-300">5</td>
+              <td class="p-3 text-slate-300">~566,000</td>
+              <td class="p-3 text-emerald-300">~359,000</td>
+              <td class="p-3 text-emerald-400 font-bold">36.6%</td>
+            </tr>
+            <tr>
+              <td class="p-3 text-white font-bold">3 Proofs</td>
+              <td class="p-3 text-slate-400">12</td>
+              <td class="p-3 text-cyan-300">6</td>
+              <td class="p-3 text-slate-300">~850,000</td>
+              <td class="p-3 text-emerald-300">~435,000</td>
+              <td class="p-3 text-emerald-400 font-bold">48.8%</td>
+            </tr>
+            <tr class="bg-emerald-500/5">
+              <td class="p-3 text-amber-300 font-bold">5 Proofs</td>
+              <td class="p-3 text-rose-400">20</td>
+              <td class="p-3 text-cyan-300 font-bold">8</td>
+              <td class="p-3 text-rose-400">1,415,000 (FAILS)</td>
+              <td class="p-3 text-emerald-300 font-bold">~584,000</td>
+              <td class="p-3 text-emerald-400 font-bold">58.7%</td>
+            </tr>
+            <tr>
+              <td class="p-3 text-white font-bold">12 Proofs</td>
+              <td class="p-3 text-rose-400">48</td>
+              <td class="p-3 text-cyan-300 font-bold">15</td>
+              <td class="p-3 text-rose-400">&gt;3,390,000 (3+ Txs)</td>
+              <td class="p-3 text-emerald-300 font-bold">~1,116,000</td>
+              <td class="p-3 text-emerald-400 font-bold">67.1%</td>
+            </tr>
+            <tr>
+              <td class="p-3 text-white font-bold">14 Proofs</td>
+              <td class="p-3 text-rose-400">56</td>
+              <td class="p-3 text-cyan-300 font-bold">17</td>
+              <td class="p-3 text-rose-400">&gt;3,960,000 (4 Txs)</td>
+              <td class="p-3 text-amber-300 font-bold">~1,271,000</td>
+              <td class="p-3 text-emerald-400 font-bold">67.9% (1-Tx Max)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 5: Compression Trade-off & MTU Stateless Buffer -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="math-card rounded-2xl p-6 space-y-3">
+        <h3 class="font-display text-lg font-bold text-white">Why Uncompressed Points Beat Compression</h3>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Compressing $\mathbb{G}_1$ points to $(x, \text{sign\_bit})$ cuts wire size in half, but forces the on-chain program to recover $y = \sqrt{x^3 + 3} \pmod q$. Although BN254 satisfies $q \equiv 3 \pmod 4$ (allowing $y = z^{(q+1)/4} \pmod q$ instead of full Tonelli-Shanks), evaluating a 254-bit modular exponentiation in BPF still burns ~35,000 CUs per point—erasing batch savings. Milka sends uncompressed affine points so square-root compute is zero.
+        </p>
+      </div>
+      <div class="math-card rounded-2xl p-6 space-y-3">
+        <h3 class="font-display text-lg font-bold text-white">Breaking the 1,232-Byte MTU via Stateless PDAs</h3>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          An uncompressed proof takes 256 bytes, capping direct single-packet payloads at 4 proofs. Instead of paying non-refundable EVM-style <code class="mono text-cyan-300">SSTORE</code> gas, Solana programs decouple execution from memory: clients stream proof chunks into a temporary zero-copy scratchpad PDA (up to 10 MB), verify the full batch atomically, and close the account to refund <strong>100% of rent lamports</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Bottom Navigation -->
+    <section class="flex flex-col sm:flex-row justify-between gap-4 pt-6 border-t border-purple-900/50">
+      <a href="developers.html" class="px-5 py-3 rounded-xl bg-purple-950/30 border border-purple-800/40 hover:border-purple-400 text-sm font-medium text-slate-200 transition">
+        ← Back to Developer Hub &amp; Simulator
+      </a>
+      <a href="index.html" class="px-5 py-3 rounded-xl bg-amber-400/15 border border-amber-400/40 hover:border-amber-300 text-sm font-semibold text-amber-300 transition">
+        Return to Overview →
+      </a>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-purple-900/50 bg-black/70 py-6 mt-12">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-4">
+      <div>Milka &bull; Apache-2.0 Open Source &bull; 0% Protocol Fee</div>
+      <div class="flex items-center space-x-5">
+        <a href="index.html" class="hover:text-white">Overview</a>
+        <a href="developers.html" class="hover:text-white">Developers</a>
+        <a href="cryptography.html" class="text-cyan-300">Cryptography</a>
+        <a href="https://github.com/Kim8584/milka" target="_blank" class="hover:text-white">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function setStep(idx) {
+      [0, 1, 2].forEach(i => {
+        document.getElementById('step-view-' + i).classList.toggle('hidden', i !== idx);
+        const btn = document.getElementById('step-' + i);
+        if (i === idx) {
+          btn.className = "px-3 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-bold";
+        } else {
+          btn.className = "px-3 py-1.5 rounded-lg bg-white/5 text-slate-300 hover:text-white";
+        }
+      });
+    }
+  </script>
+</body>
+</html>

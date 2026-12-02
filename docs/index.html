@@ -1,349 +1,441 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Milka | Groth16 Batch Verifier Playground for Solana</title>
-  <link rel="icon" href="../assets/milka_logo.jpg" type="image/jpeg">
+  <title>Milka | High-Throughput Zero-Knowledge Infrastructure on Solana</title>
+  <link rel="icon" href="assets/milka_logo.jpg" type="image/jpeg">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <style>
-    body {
-      font-family: 'Space Grotesk', sans-serif;
-      background: radial-gradient(circle at 50% 10%, #1a0b2e 0%, #0d0614 70%, #050208 100%);
+    :root {
+      --obsidian: #0b0618;
+      --plum: #160c29;
+      --maize: #facc15;
+      --amber: #fb923c;
+      --cyan: #22d3ee;
+      --magenta: #ec4899;
     }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--obsidian);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(139, 92, 246, 0.22), transparent),
+        radial-gradient(circle at 85% 30%, rgba(250, 204, 21, 0.08), transparent 45%),
+        radial-gradient(circle at 15% 70%, rgba(34, 211, 238, 0.08), transparent 45%);
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display { font-family: 'Space Grotesk', sans-serif; }
     .mono { font-family: 'JetBrains Mono', monospace; }
-    .glow-purple { box-shadow: 0 0 35px -5px rgba(168, 85, 247, 0.35); }
-    .glow-green { box-shadow: 0 0 30px -5px rgba(34, 197, 94, 0.4); }
-    .comic-border { border: 2px solid #2e1065; }
-    .comic-badge { box-shadow: 4px 4px 0px 0px #1e1b4b; }
+
+    /* Organic grain noise overlay */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.055;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Subtle comic Ben-Day halftone accent */
+    .halftone-dots {
+      background-image: radial-gradient(rgba(250, 204, 21, 0.14) 1.25px, transparent 1.25px);
+      background-size: 16px 16px;
+    }
+
+    .sticker-card {
+      background: linear-gradient(145deg, rgba(26, 15, 46, 0.85), rgba(14, 8, 28, 0.92));
+      border: 1.5px solid rgba(168, 85, 247, 0.28);
+      box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.7), 6px 6px 0px rgba(250, 204, 21, 0.12);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .sticker-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(250, 204, 21, 0.55);
+      box-shadow: 0 22px 45px -12px rgba(0, 0, 0, 0.8), 8px 8px 0px rgba(34, 211, 238, 0.22);
+    }
+
+    .logo-frame {
+      box-shadow:
+        0 0 60px -10px rgba(250, 204, 21, 0.28),
+        0 0 90px -20px rgba(168, 85, 247, 0.45),
+        10px 10px 0px rgba(236, 72, 153, 0.35);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-0.5deg); }
+      50% { transform: translateY(-8px) rotate(0.5deg); }
+    }
+    .animate-float {
+      animation: floatSlow 6s ease-in-out infinite;
+    }
   </style>
 </head>
-<body class="text-slate-100 min-h-screen flex flex-col justify-between">
+<body class="min-h-screen flex flex-col justify-between relative">
+  <div class="grain-overlay"></div>
 
   <!-- Top Navigation -->
-  <header class="border-b border-purple-950/60 bg-black/40 backdrop-blur-md sticky top-0 z-50">
-    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <img src="../assets/milka_logo.jpg" alt="Milka Logo" class="w-10 h-10 rounded-lg shadow border border-purple-500/30">
+  <header class="border-b border-purple-900/50 bg-[#0b0618]/80 backdrop-blur-xl sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center space-x-3 group">
+        <img src="assets/milka_logo.jpg" alt="Milka Logo" class="w-10 h-10 rounded-xl border border-amber-400/50 shadow-md object-cover group-hover:scale-105 transition">
         <div>
-          <span class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-            MILKA <span class="text-xs bg-purple-900/60 text-purple-300 px-2 py-0.5 rounded font-mono border border-purple-500/40">v0.2.0</span>
+          <span class="font-display text-xl font-bold tracking-tight text-white flex items-center gap-2">
+            MILKA <span class="text-[11px] bg-amber-400/15 text-amber-300 px-2 py-0.5 rounded-full font-mono border border-amber-400/30">v0.2.0</span>
           </span>
-          <p class="text-xs text-purple-400">Groth16 Batch Verifier & CPI Router on Solana</p>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Solana Zero-Knowledge Infrastructure</p>
         </div>
-      </div>
-      <div class="flex items-center space-x-4">
-        <a href="https://github.com/Kim8584/milka" target="_blank" class="text-sm text-purple-300 hover:text-white flex items-center gap-1.5 transition">
+      </a>
+
+      <!-- 3-Audience Page Switcher -->
+      <nav class="flex items-center bg-black/50 p-1 rounded-xl border border-purple-800/40 text-xs font-medium">
+        <a href="index.html" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-bold shadow">
+          Overview
+        </a>
+        <a href="developers.html" class="px-3.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/5 transition">
+          For Developers
+        </a>
+        <a href="cryptography.html" class="px-3.5 py-1.5 rounded-lg text-slate-300 hover:text-cyan-300 hover:bg-white/5 transition">
+          The Math
+        </a>
+      </nav>
+
+      <div class="hidden md:flex items-center space-x-3">
+        <a href="https://github.com/Kim8584/milka" target="_blank" class="text-xs text-slate-300 hover:text-white flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/10 hover:border-white/25 transition">
           <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
           GitHub
         </a>
-        <a href="https://explorer.solana.com/address/HXLZnmrLjXKWKfuMtfVEdgLSzeGA2UFXjPczViQABY9m?cluster=devnet" target="_blank" class="px-3 py-1.5 rounded-lg bg-purple-600/20 text-purple-300 border border-purple-500/40 text-xs font-mono hover:bg-purple-600/30 transition">
-          Devnet Program ↗
+        <a href="https://explorer.solana.com/address/HXLZnmrLjXKWKfuMtfVEdgLSzeGA2UFXjPczViQABY9m?cluster=devnet" target="_blank" class="px-3 py-1.5 rounded-lg bg-cyan-400/10 text-cyan-300 border border-cyan-400/30 text-xs font-mono hover:bg-cyan-400/20 transition">
+          Devnet Live ↗
         </a>
       </div>
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <main class="max-w-6xl mx-auto px-6 py-10 w-full">
-    
-    <div class="text-center max-w-3xl mx-auto mb-12">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/80 border border-purple-500/30 text-xs text-purple-300 font-mono mb-4">
-        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span> Breaking the 1.4M Compute Unit Ceiling
-      </div>
-      <h1 class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
-        Groth16 Batch Verification on <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-emerald-400">Solana</span>
-      </h1>
-      <p class="text-slate-400 text-base sm:text-lg">
-        Replace <span class="text-rose-400 font-mono font-semibold">4N individual pairings</span> with <span class="text-emerald-400 font-mono font-semibold">N + 3 batched pairings</span> using Fiat-Shamir random linear combinations. Verify up to 14 proofs in a single atomic transaction.
-      </p>
-    </div>
+  <!-- Hero Section: Leads with Milka Chia-Seed Logo & Investor Thesis -->
+  <section class="relative overflow-hidden border-b border-purple-900/40">
+    <!-- Animated Chia-Grain Orbital Canvas -->
+    <canvas id="grainCanvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-65"></canvas>
 
-    <!-- Interactive Simulator Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <div class="max-w-6xl mx-auto px-6 py-16 md:py-24 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
       
-      <!-- Control Panel (Left, 5 cols) -->
-      <div class="lg:col-span-5 bg-purple-950/20 border border-purple-800/40 rounded-2xl p-6 backdrop-blur-md">
-        <h2 class="text-lg font-semibold text-white mb-4 flex items-center justify-between">
-          <span>Batch Simulator</span>
-          <span class="text-xs text-purple-400 font-normal">BN254 Alt_bn128</span>
+      <!-- Left: Logo Showcase (Grains & Comic Pop-Art Centerpiece) -->
+      <div class="lg:col-span-5 flex flex-col items-center">
+        <div class="relative animate-float">
+          <div class="absolute -inset-4 rounded-3xl halftone-dots opacity-80 -z-10"></div>
+          <img src="assets/milka_logo.jpg" alt="Milka Official Chia-Grain Comic Logo"
+               class="w-72 sm:w-80 md:w-96 rounded-3xl border-2 border-amber-300/70 logo-frame object-cover">
+          <div class="mt-4 flex items-center justify-center gap-2 text-xs font-mono text-amber-300/90">
+            <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+            <span>Dense Grains &bull; Dense Proofs &bull; Zero Protocol Fee</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Investor Thesis (Zero Math Jargon) -->
+      <div class="lg:col-span-7 text-center lg:text-left">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/30 text-xs text-amber-300 font-semibold tracking-wide uppercase mb-5">
+          Solana Scaling &amp; Privacy Infrastructure
+        </div>
+        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.1] tracking-tight mb-6">
+          Pack dozens of private proofs into <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-pink-400">one single harvest.</span>
+        </h1>
+        <p class="text-slate-300 text-lg sm:text-xl leading-relaxed mb-8 max-w-2xl mx-auto lg:mx-0">
+          Just like chia grains pack extraordinary nutrition into tiny seeds, <strong class="text-white">Milka</strong> packs many zero-knowledge proofs into a single Solana transaction—cutting blockchain compute bills by up to <span class="text-amber-300 font-bold">67%</span> and unlocking private payments, rollups, and multiplayer games that previously crashed the network.
+        </p>
+
+        <!-- Primary CTAs -->
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4">
+          <a href="#thesis" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-bold text-sm shadow-lg hover:brightness-110 transition">
+            Explore the Opportunity
+          </a>
+          <a href="developers.html" class="px-6 py-3.5 rounded-xl bg-purple-900/40 hover:bg-purple-800/50 text-white border border-purple-400/40 font-semibold text-sm transition flex items-center gap-2">
+            Developer Sandbox &amp; SDK <span>→</span>
+          </a>
+          <a href="cryptography.html" class="px-5 py-3.5 rounded-xl bg-black/40 hover:bg-cyan-950/40 text-cyan-300 border border-cyan-400/30 font-semibold text-sm transition flex items-center gap-2">
+            Click for the Math <span>∑</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Key Metrics Strip (Investor Highlights) -->
+  <section id="thesis" class="max-w-6xl mx-auto px-6 -mt-8 relative z-20 w-full">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="sticker-card rounded-2xl p-5 text-center">
+        <div class="text-xs font-mono uppercase tracking-wider text-amber-300 mb-1">Cost Reduction</div>
+        <div class="font-display text-3xl sm:text-4xl font-bold text-white">58.7% – 67%</div>
+        <div class="text-xs text-slate-400 mt-1">Lower compute per batch</div>
+      </div>
+      <div class="sticker-card rounded-2xl p-5 text-center">
+        <div class="text-xs font-mono uppercase tracking-wider text-cyan-300 mb-1">Single-Tx Capacity</div>
+        <div class="font-display text-3xl sm:text-4xl font-bold text-white">Up to 14×</div>
+        <div class="text-xs text-slate-400 mt-1">Proofs verified atomically</div>
+      </div>
+      <div class="sticker-card rounded-2xl p-5 text-center">
+        <div class="text-xs font-mono uppercase tracking-wider text-pink-300 mb-1">Integration Effort</div>
+        <div class="font-display text-3xl sm:text-4xl font-bold text-white">2 Lines</div>
+        <div class="text-xs text-slate-400 mt-1">Cross-Program Invocation</div>
+      </div>
+      <div class="sticker-card rounded-2xl p-5 text-center">
+        <div class="text-xs font-mono uppercase tracking-wider text-emerald-300 mb-1">Protocol Fee</div>
+        <div class="font-display text-3xl sm:text-4xl font-bold text-white">0.00%</div>
+        <div class="text-xs text-slate-400 mt-1">Open-source public good</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The Business Problem & Why Solana Apps Hit a Wall -->
+  <section class="max-w-6xl mx-auto px-6 py-20 w-full">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-6 space-y-5">
+        <span class="text-xs font-mono uppercase tracking-widest text-orange-400 font-semibold">The Infrastructure Bottleneck</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white leading-tight">
+          Why privacy &amp; rollup apps break at scale on Solana today.
         </h2>
-
-        <!-- Proof Slider -->
-        <div class="mb-6">
-          <div class="flex justify-between items-center mb-2">
-            <label class="text-sm font-medium text-slate-300">Number of Proofs to Batch</label>
-            <span id="proofCountDisplay" class="text-xl font-bold font-mono text-purple-400">5 Proofs</span>
-          </div>
-          <input type="range" id="proofSlider" min="1" max="14" value="5" step="1" 
-                 class="w-full h-2 bg-purple-950 rounded-lg appearance-none cursor-pointer accent-purple-500">
-          <div class="flex justify-between text-xs text-slate-500 font-mono mt-1">
-            <span>1</span>
-            <span>3</span>
-            <span class="text-purple-400 font-bold">5</span>
-            <span>8</span>
-            <span>10</span>
-            <span>14 (Max)</span>
-          </div>
+        <p class="text-slate-300 leading-relaxed">
+          Solana is famous for speed, yet every transaction has a strict compute ceiling. Checking a single zero-knowledge privacy proof consumes roughly a fifth of that entire budget.
+        </p>
+        <p class="text-slate-300 leading-relaxed">
+          The moment a real-world app needs to verify <strong>5 actions at once</strong>—such as a private wallet spending multiple notes, a game settling simultaneous player moves, or a rollup finalizing state—the transaction hits Solana’s hard ceiling and <strong>crashes</strong>.
+        </p>
+        <div class="p-4 rounded-xl bg-amber-400/10 border border-amber-400/30 text-sm text-amber-200">
+          <strong>The Milka Breakthrough:</strong> Instead of inspecting each grain one by one at full cost, Milka blends an entire batch into one unified verification check—turning failed multi-transaction workflows into instant, atomic settlement.
         </div>
-
-        <!-- Preset Buttons -->
-        <div class="grid grid-cols-4 gap-2 mb-6 text-xs font-mono">
-          <button onclick="setProofs(1)" class="py-1.5 rounded bg-purple-900/30 hover:bg-purple-800/40 border border-purple-700/30 text-purple-300">1 Proof</button>
-          <button onclick="setProofs(3)" class="py-1.5 rounded bg-purple-900/30 hover:bg-purple-800/40 border border-purple-700/30 text-purple-300">3 Proofs</button>
-          <button onclick="setProofs(5)" class="py-1.5 rounded bg-purple-600/40 border border-purple-400 text-white font-bold">5 Proofs</button>
-          <button onclick="setProofs(12)" class="py-1.5 rounded bg-purple-900/30 hover:bg-purple-800/40 border border-purple-700/30 text-purple-300">12 Proofs</button>
-        </div>
-
-        <!-- Technical Parameters -->
-        <div class="bg-black/50 rounded-xl p-4 border border-purple-950 space-y-2 text-xs font-mono text-slate-400 mb-6">
-          <div class="flex justify-between">
-            <span>Pairing Syscall Base Cost:</span>
-            <span class="text-slate-200">102,000 CUs</span>
-          </div>
-          <div class="flex justify-between">
-            <span>Per-Pair Miller Loop Cost:</span>
-            <span class="text-slate-200">34,000 CUs</span>
-          </div>
-          <div class="flex justify-between">
-            <span>Solana TX Compute Limit:</span>
-            <span class="text-amber-400 font-bold">1,400,000 CUs</span>
-          </div>
-          <div class="flex justify-between">
-            <span>Soundness Error Bound:</span>
-            <span class="text-emerald-400">&le; 1 / 2^254</span>
-          </div>
-        </div>
-
-        <!-- Action Button -->
-        <button id="runSimBtn" onclick="runSimulateVerification()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold flex items-center justify-center gap-2 shadow-lg transition">
-          <svg class="w-5 h-5 animate-spin hidden" id="spinner" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-          </svg>
-          <span id="btnText">Simulate Batch Verification</span>
-        </button>
       </div>
 
-      <!-- Live Comparison Display (Right, 7 cols) -->
-      <div class="lg:col-span-7 space-y-6">
-        
-        <!-- Live Benchmark Meters -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          
-          <!-- Standard Card -->
-          <div class="bg-rose-950/20 border border-rose-900/40 rounded-2xl p-5 relative overflow-hidden">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs uppercase tracking-wider text-rose-400 font-mono font-semibold">Standard Unbatched</span>
-              <span id="standardStatus" class="text-xs px-2 py-0.5 rounded font-mono bg-rose-900/60 text-rose-300">4N Model</span>
-            </div>
-            <div class="text-3xl font-extrabold font-mono text-white mb-1" id="standardCuDisplay">1,415,000 <span class="text-sm font-normal text-slate-400">CUs</span></div>
-            <div class="text-xs text-rose-300 font-mono mb-4" id="standardPairsDisplay">20 Pairings (5 × 4)</div>
-            
-            <div class="w-full bg-black/60 rounded-full h-3 overflow-hidden border border-rose-900/50">
-              <div id="standardBar" class="bg-rose-500 h-full rounded-full transition-all duration-500" style="width: 100%;"></div>
-            </div>
-            <div class="text-[11px] text-slate-400 mt-2 flex justify-between">
-              <span>Transaction Viability:</span>
-              <span id="standardViable" class="text-rose-400 font-semibold font-mono">FAILS (> 1.4M limit) ❌</span>
-            </div>
+      <!-- Investor-Friendly Visual Comparison (Before vs After) -->
+      <div class="lg:col-span-6 space-y-4">
+        <div class="bg-rose-950/25 border border-rose-500/30 rounded-2xl p-6">
+          <div class="flex justify-between items-center mb-3">
+            <span class="text-sm font-bold text-rose-300">Without Milka (5 Simultaneous Actions)</span>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">OVER LIMIT</span>
           </div>
-
-          <!-- Milka Card -->
-          <div class="bg-emerald-950/20 border border-emerald-900/40 rounded-2xl p-5 relative overflow-hidden glow-green">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs uppercase tracking-wider text-emerald-400 font-mono font-semibold">Milka Batched</span>
-              <span class="text-xs px-2 py-0.5 rounded font-mono bg-emerald-900/60 text-emerald-300 font-bold" id="savingsBadge">-58.5% SAVED</span>
-            </div>
-            <div class="text-3xl font-extrabold font-mono text-white mb-1" id="milkaCuDisplay">587,000 <span class="text-sm font-normal text-slate-400">CUs</span></div>
-            <div class="text-xs text-emerald-300 font-mono mb-4" id="milkaPairsDisplay">8 Pairings (5 + 3)</div>
-            
-            <div class="w-full bg-black/60 rounded-full h-3 overflow-hidden border border-emerald-900/50">
-              <div id="milkaBar" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 41.9%;"></div>
-            </div>
-            <div class="text-[11px] text-slate-400 mt-2 flex justify-between">
-              <span>Transaction Viability:</span>
-              <span class="text-emerald-400 font-semibold font-mono">CONFIRMED (Single Tx) ✅</span>
-            </div>
+          <p class="text-xs text-slate-400 mb-3">Forces apps to split one user action into 2–4 separate transactions, multiplying gas fees and breaking user experience.</p>
+          <div class="w-full bg-black/60 h-4 rounded-full overflow-hidden border border-rose-900/60">
+            <div class="bg-gradient-to-r from-rose-500 to-red-600 h-full w-full"></div>
           </div>
-
-        </div>
-
-        <!-- Terminal Output Window -->
-        <div class="bg-black/80 rounded-2xl border border-purple-900/50 overflow-hidden shadow-2xl">
-          <div class="bg-purple-950/40 px-4 py-2.5 border-b border-purple-900/40 flex items-center justify-between">
-            <div class="flex items-center space-x-2">
-              <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
-              <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
-              <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
-              <span class="text-xs font-mono text-purple-300 ml-2">milka_batch_verifier.rs &bull; devnet simulation</span>
-            </div>
-            <span class="text-xs text-slate-500 font-mono">alt_bn128_pairing</span>
-          </div>
-          <pre id="terminalLogs" class="p-5 font-mono text-xs text-slate-300 overflow-x-auto leading-relaxed max-h-64">
-[INFO]  Milka Verifier v0.2.0 initialized on Solana Devnet
-[INFO]  Loaded Verification Key: "multiplier" (452 bytes)
-[INFO]  Simulating 5 Groth16 proofs batch verification...
-[MATH]  Fiat-Shamir challenge seed: 0x9f83b1... derived via Keccak256
-[MATH]  Pairing reduction: 4N (20 pairs) => N + 3 (8 pairs)
-[EXEC]  Syscall: sol_alt_bn128_pairing(8 pairs) => 374,000 CUs
-[EXEC]  Curve Scaling: sol_alt_bn128_group_op => 213,000 CUs
-[DONE]  Total Transaction Compute: 587,000 CUs (Under 1,400,000 CU limit)
-[STATE] Verification Result: SUCCESS (All 5 proofs confirmed atomically)
-          </pre>
-        </div>
-
-        <!-- Code Integration Preview -->
-        <div class="bg-purple-950/20 border border-purple-900/30 rounded-2xl p-5">
-          <h3 class="text-sm font-semibold text-white mb-2 flex items-center gap-2">
-            <span>2-Line Smart Contract CPI Integration</span>
-          </h3>
-          <div class="bg-black/60 rounded-xl p-3 font-mono text-xs text-purple-200 overflow-x-auto">
-<span class="text-slate-500">// Call Milka via CPI - returns Ok(()) if all proofs are valid</span>
-<span class="text-pink-400">let</span> cpi_ix = Instruction { program_id: milka_verifier_id, accounts: <span class="text-amber-300">vec!</span>[vk_account], data: batch_payload };
-invoke(&cpi_ix, &[milka_verifier_program, vk_account])?;
+          <div class="flex justify-between text-xs font-mono text-rose-300 mt-2">
+            <span>1,415,000 Compute Units</span>
+            <span>Exceeds 1.4M Limit</span>
           </div>
         </div>
 
-      </div>
-
-    </div>
-
-    <!-- Use Case Cards -->
-    <div class="mt-16 border-t border-purple-950 pt-10">
-      <h2 class="text-center text-xl font-bold text-white mb-8">What Developers Build With Milka</h2>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-purple-950/10 border border-purple-900/30 rounded-xl p-5 hover:border-purple-600/40 transition">
-          <div class="text-2xl mb-2">⚡</div>
-          <h3 class="font-bold text-white mb-1">ZK Rollups & State Roots</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">Settle up to 14 state transition proofs atomically in one Solana transaction without fragmenting batches into multiple blocks.</p>
-        </div>
-        <div class="bg-purple-950/10 border border-purple-900/30 rounded-xl p-5 hover:border-purple-600/40 transition">
-          <div class="text-2xl mb-2">🛡️</div>
-          <h3 class="font-bold text-white mb-1">Private Cash & Payments</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">Allow users to spend multiple private shielded notes in a single action without leaking transaction inputs or running out of compute.</p>
-        </div>
-        <div class="bg-purple-950/10 border border-purple-900/30 rounded-xl p-5 hover:border-purple-600/40 transition">
-          <div class="text-2xl mb-2">🎮</div>
-          <h3 class="font-bold text-white mb-1">Turn-Based ZK Gaming</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">Verify simultaneous hidden-information moves (fog of war, poker, battleships) for all players within the same game tick.</p>
+        <div class="bg-emerald-950/25 border border-emerald-400/40 rounded-2xl p-6 shadow-lg">
+          <div class="flex justify-between items-center mb-3">
+            <span class="text-sm font-bold text-emerald-300">With Milka Batch Engine (5 Simultaneous Actions)</span>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/40">ATOMIC SUCCESS</span>
+          </div>
+          <p class="text-xs text-slate-300 mb-3">All 5 proofs clear inside a single block with over 800,000 Compute Units left over for your application's business logic.</p>
+          <div class="w-full bg-black/60 h-4 rounded-full overflow-hidden border border-emerald-900/60">
+            <div class="bg-gradient-to-r from-emerald-400 to-cyan-400 h-full" style="width: 41.9%;"></div>
+          </div>
+          <div class="flex justify-between text-xs font-mono text-emerald-300 mt-2">
+            <span>~584,000 Compute Units</span>
+            <span>58.7% Cheaper &bull; 1 Transaction</span>
+          </div>
         </div>
       </div>
     </div>
+  </section>
 
-  </main>
+  <!-- Interactive Ecosystem Value Estimator (Investor Friendly) -->
+  <section class="max-w-6xl mx-auto px-6 pb-20 w-full">
+    <div class="sticker-card rounded-3xl p-8 md:p-10 halftone-dots">
+      <div class="bg-[#0e081c]/95 rounded-2xl p-6 md:p-8 border border-purple-800/40">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-cyan-300">Interactive Ecosystem Impact</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">See what Milka unlocks by market vertical</h2>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs font-semibold">
+            <button onclick="selectVertical('payments')" id="btn-payments" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 transition">Private Cash</button>
+            <button onclick="selectVertical('rollups')" id="btn-rollups" class="px-4 py-2 rounded-xl bg-purple-900/40 text-slate-300 border border-purple-700/40 hover:text-white transition">ZK Rollups</button>
+            <button onclick="selectVertical('gaming')" id="btn-gaming" class="px-4 py-2 rounded-xl bg-purple-900/40 text-slate-300 border border-purple-700/40 hover:text-white transition">ZK Gaming</button>
+          </div>
+        </div>
 
-  <!-- Footer -->
-  <footer class="border-t border-purple-950/60 bg-black/60 py-6 mt-12">
-    <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-4">
-      <div>Milka &bull; 0% Protocol Fee &bull; Open-Source Public Good under Apache-2.0</div>
-      <div class="flex items-center space-x-4">
-        <a href="https://github.com/Kim8584/milka" class="hover:text-purple-400">GitHub Repository</a>
-        <a href="../docs/pairing_economics.md" class="hover:text-purple-400">Pairing Economics Doc</a>
-        <a href="https://explorer.solana.com/address/HXLZnmrLjXKWKfuMtfVEdgLSzeGA2UFXjPczViQABY9m?cluster=devnet" class="hover:text-purple-400">Devnet Verifier</a>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-black/50 rounded-xl p-5 border border-white/10">
+            <div class="text-xs text-slate-400 mb-1">Typical User Action</div>
+            <div id="v-action" class="font-display text-lg font-bold text-white mb-2">Multi-Note Shielded Transfer (5 notes)</div>
+            <p id="v-desc" class="text-xs text-slate-400 leading-relaxed">A user combines 5 private UTXO notes into one private payment without exposing wallet links or splitting into 2–3 slow transactions.</p>
+          </div>
+          <div class="bg-black/50 rounded-xl p-5 border border-white/10">
+            <div class="text-xs text-slate-400 mb-1">Transaction Compression</div>
+            <div id="v-tx" class="font-display text-2xl font-bold text-amber-300 mb-2">2+ Txs → 1 Atomic Tx</div>
+            <p id="v-tx-desc" class="text-xs text-slate-400 leading-relaxed">Eliminates partial-settlement risk and front-running windows between fragmented user signatures.</p>
+          </div>
+          <div class="bg-black/50 rounded-xl p-5 border border-white/10">
+            <div class="text-xs text-slate-400 mb-1">Compute &amp; Fee Savings</div>
+            <div id="v-save" class="font-display text-2xl font-bold text-emerald-400 mb-2">58.7% Compute Saved</div>
+            <p id="v-save-desc" class="text-xs text-slate-400 leading-relaxed">584k CUs instead of 1.415M CUs—turning an impossible Solana transaction into fast single-block finality.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Click-Through Pathways: Investor -> Dev Page & Crypto Math Page -->
+  <section class="max-w-6xl mx-auto px-6 pb-20 w-full">
+    <div class="text-center mb-10">
+      <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Dive Deeper Into Milka</h2>
+      <p class="text-sm text-slate-400 mt-2">Choose the view built for your role.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Link to Page 2: Developers -->
+      <a href="developers.html" class="sticker-card rounded-2xl p-7 flex flex-col justify-between group">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30 text-xs font-mono">PAGE 2 &bull; BUILDERS &amp; AGENTS</span>
+            <span class="text-amber-300 font-bold group-hover:translate-x-1 transition">→</span>
+          </div>
+          <h3 class="font-display text-2xl font-bold text-white mb-2">Developer Hub &amp; Live Simulator</h3>
+          <p class="text-sm text-slate-300 leading-relaxed mb-5">
+            Ready to integrate? Test the interactive 1–14 proof simulator, copy the 15-line Rust CPI snippet, pack SnarkJS proofs with the TypeScript SDK, and inspect coding-agent error codes.
+          </p>
+        </div>
+        <div class="text-xs font-mono text-amber-300 font-semibold">Open Developer Docs &amp; Sandbox →</div>
+      </a>
+
+      <!-- Link to Page 3: Crypto Guy -->
+      <a href="cryptography.html" class="sticker-card rounded-2xl p-7 flex flex-col justify-between group">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 text-xs font-mono">PAGE 3 &bull; CRYPTOGRAPHERS</span>
+            <span class="text-cyan-300 font-bold group-hover:translate-x-1 transition">∑</span>
+          </div>
+          <h3 class="font-display text-2xl font-bold text-white mb-2">Curious About the Math?</h3>
+          <p class="text-sm text-slate-300 leading-relaxed mb-5">
+            Inspect Miller loops vs. Final Exponentiation, why naive batching falls to cancellation attacks, Fiat-Shamir random linear combinations (4N → N + 3), Schwartz-Zippel soundness, and Solana's MTU buffer mechanics.
+          </p>
+        </div>
+        <div class="text-xs font-mono text-cyan-300 font-semibold">Read the Cryptographic Specification →</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Live On-Chain Footprint & Public Good Footer -->
+  <footer class="border-t border-purple-900/50 bg-black/70 py-8">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 text-xs text-slate-400">
+      <div>
+        <div class="text-white font-semibold mb-1">Milka &bull; Open-Source Public Good (Apache-2.0, 0% Protocol Fee)</div>
+        <div class="font-mono text-[11px] text-slate-500">
+          Verifier Program: <a href="https://explorer.solana.com/address/HXLZnmrLjXKWKfuMtfVEdgLSzeGA2UFXjPczViQABY9m?cluster=devnet" target="_blank" class="text-cyan-400 hover:underline">HXLZnmrLjXKWKfuMtfVEdgLSzeGA2UFXjPczViQABY9m</a>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-5 font-medium">
+        <a href="index.html" class="text-amber-300">Overview</a>
+        <a href="developers.html" class="hover:text-white transition">Developers</a>
+        <a href="cryptography.html" class="hover:text-cyan-300 transition">Cryptography</a>
+        <a href="https://github.com/Kim8584/milka" target="_blank" class="hover:text-white transition">GitHub</a>
       </div>
     </div>
   </footer>
 
+  <!-- Chia-Grain Orbital Canvas + Vertical Switcher Script -->
   <script>
-    const slider = document.getElementById('proofSlider');
-    const proofCountDisplay = document.getElementById('proofCountDisplay');
-    const standardCuDisplay = document.getElementById('standardCuDisplay');
-    const standardPairsDisplay = document.getElementById('standardPairsDisplay');
-    const standardBar = document.getElementById('standardBar');
-    const standardViable = document.getElementById('standardViable');
-    
-    const milkaCuDisplay = document.getElementById('milkaCuDisplay');
-    const milkaPairsDisplay = document.getElementById('milkaPairsDisplay');
-    const milkaBar = document.getElementById('milkaBar');
-    const savingsBadge = document.getElementById('savingsBadge');
-    const terminalLogs = document.getElementById('terminalLogs');
-
-    function calculateMetrics(n) {
-      // Standard: 4 pairings per proof
-      const standardPairs = n * 4;
-      const standardCu = (n * 238000) + (n * 45000);
-      
-      // Milka: N + 3 pairings
-      const milkaPairs = n + 3;
-      const milkaSyscallCu = 102000 + (milkaPairs * 34000);
-      const milkaCurveMath = n * 42000;
-      const milkaCu = milkaSyscallCu + milkaCurveMath;
-
-      const savings = Math.round(((standardCu - milkaCu) / standardCu) * 100);
-
-      return { n, standardPairs, standardCu, milkaPairs, milkaCu, savings };
-    }
-
-    function updateUI(n) {
-      const m = calculateMetrics(n);
-
-      proofCountDisplay.textContent = `${m.n} Proof${m.n > 1 ? 's' : ''}`;
-      
-      standardCuDisplay.innerHTML = `${m.standardCu.toLocaleString()} <span class="text-sm font-normal text-slate-400">CUs</span>`;
-      standardPairsDisplay.textContent = `${m.standardPairs} Pairings (${m.n} × 4)`;
-      
-      const standardPct = Math.min(100, Math.round((m.standardCu / 1400000) * 100));
-      standardBar.style.width = `${standardPct}%`;
-
-      if (m.standardCu > 1400000) {
-        standardViable.innerHTML = `<span class="text-rose-400 font-semibold font-mono">FAILS (> 1.4M limit) ❌</span>`;
-        standardBar.className = "bg-rose-600 h-full rounded-full transition-all duration-300";
-      } else {
-        standardViable.innerHTML = `<span class="text-amber-400 font-semibold font-mono">VIABLE (High CU) ⚠️</span>`;
-        standardBar.className = "bg-amber-500 h-full rounded-full transition-all duration-300";
+    // 1. Vertical impact switcher
+    const verticals = {
+      payments: {
+        action: "Multi-Note Shielded Transfer (5 notes)",
+        desc: "A user combines 5 private UTXO notes into one private payment without exposing wallet links or splitting into 2–3 slow transactions.",
+        tx: "2+ Txs → 1 Atomic Tx",
+        txDesc: "Eliminates partial-settlement risk and front-running windows between fragmented user signatures.",
+        save: "58.7% Compute Saved",
+        saveDesc: "584k CUs instead of 1.415M CUs—turning an impossible Solana transaction into fast single-block finality."
+      },
+      rollups: {
+        action: "Batch State-Root Settlement (12 proofs)",
+        desc: "An off-chain execution sequencer posts 12 compressed state transition proofs at once to finalize a rollup batch on Solana.",
+        tx: "3+ Txs → 1 Atomic Tx",
+        txDesc: "Streams proofs via refundable temporary accounts to bypass packet limits and settle all 12 state transitions together.",
+        save: "67.1% Compute Saved",
+        saveDesc: "1.116M CUs instead of >3.39M CUs—slashing settlement fees by two-thirds."
+      },
+      gaming: {
+        action: "Simultaneous Turn Resolution (5 players)",
+        desc: "Players submit hidden moves (poker hands, fog-of-war coordinates, battleships) verified simultaneously inside one game tick.",
+        tx: "5 Sequential Txs → 1 Tick",
+        txDesc: "Prevents turn-order stalling and keeps fast multiplayer gameplay smooth in a single block.",
+        save: "58.7% Compute Saved",
+        saveDesc: "Leaves over 800k CUs available in the same transaction to update leaderboards and mint loot."
       }
+    };
 
-      milkaCuDisplay.innerHTML = `${m.milkaCu.toLocaleString()} <span class="text-sm font-normal text-slate-400">CUs</span>`;
-      milkaPairsDisplay.textContent = `${m.milkaPairs} Pairings (${m.n} + 3)`;
-      
-      const milkaPct = Math.min(100, Math.round((m.milkaCu / 1400000) * 100));
-      milkaBar.style.width = `${milkaPct}%`;
+    function selectVertical(key) {
+      const v = verticals[key];
+      document.getElementById('v-action').textContent = v.action;
+      document.getElementById('v-desc').textContent = v.desc;
+      document.getElementById('v-tx').textContent = v.tx;
+      document.getElementById('v-tx-desc').textContent = v.txDesc;
+      document.getElementById('v-save').textContent = v.save;
+      document.getElementById('v-save-desc').textContent = v.saveDesc;
 
-      savingsBadge.textContent = m.n === 1 ? 'BASELINE (4 PAIRS)' : `-${m.savings}% SAVED 🔥`;
+      ['payments', 'rollups', 'gaming'].forEach(k => {
+        const btn = document.getElementById('btn-' + k);
+        if (k === key) {
+          btn.className = "px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold transition";
+        } else {
+          btn.className = "px-4 py-2 rounded-xl bg-purple-900/40 text-slate-300 border border-purple-700/40 hover:text-white transition";
+        }
+      });
     }
 
-    function setProofs(val) {
-      slider.value = val;
-      updateUI(val);
+    // 2. Chia-seed / grain orbital particle animation matching the logo
+    const canvas = document.getElementById('grainCanvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    const grains = [];
+
+    function resize() {
+      width = canvas.width = canvas.offsetWidth;
+      height = canvas.height = canvas.offsetHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const colors = ['rgba(250, 204, 21, 0.35)', 'rgba(34, 211, 238, 0.3)', 'rgba(236, 72, 153, 0.25)', 'rgba(168, 85, 247, 0.35)'];
+    for (let i = 0; i < 42; i++) {
+      grains.push({
+        angle: Math.random() * Math.PI * 2,
+        rx: 140 + Math.random() * 380,
+        ry: 70 + Math.random() * 190,
+        speed: (0.0008 + Math.random() * 0.0018) * (i % 2 === 0 ? 1 : -1),
+        sizeX: 3.5 + Math.random() * 3.5,
+        sizeY: 2 + Math.random() * 2,
+        tilt: Math.random() * Math.PI,
+        color: colors[i % colors.length]
+      });
     }
 
-    slider.addEventListener('input', (e) => {
-      updateUI(parseInt(e.target.value));
-    });
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      const cx = width * 0.32;
+      const cy = height * 0.5;
 
-    function runSimulateVerification() {
-      const n = parseInt(slider.value);
-      const m = calculateMetrics(n);
-      const btn = document.getElementById('runSimBtn');
-      const spinner = document.getElementById('spinner');
-      const btnText = document.getElementById('btnText');
+      for (const g of grains) {
+        g.angle += g.speed;
+        const x = (width < 1024 ? width * 0.5 : cx) + Math.cos(g.angle) * g.rx;
+        const y = cy + Math.sin(g.angle) * g.ry;
 
-      spinner.classList.remove('hidden');
-      btnText.textContent = "Verifying on Solana Alt_bn128...";
-      btn.disabled = true;
-
-      setTimeout(() => {
-        spinner.classList.add('hidden');
-        btnText.textContent = "Simulate Batch Verification";
-        btn.disabled = false;
-
-        terminalLogs.textContent = 
-`[INFO]  Milka Verifier on Solana Devnet (Program: HXLZnmr...ABY9m)
-[INFO]  Received request to batch-verify ${m.n} Groth16 proofs via CPI
-[MATH]  Deriving Fiat-Shamir pseudorandom challenge scalars r_1..r_${m.n}
-[MATH]  Bilinear factoring: ${m.standardPairs} pairings collapsed to ${m.milkaPairs} pairings (N + 3)
-[EXEC]  Syscall: sol_alt_bn128_pairing(${m.milkaPairs} pairs) => ${m.milkaPairs * 34000 + 102000} CUs
-[EXEC]  Curve Scaling: sol_alt_bn128_group_op => ${m.n * 42000} CUs
-[STAT]  Total Compute Units Consumed: ${m.milkaCu.toLocaleString()} CUs
-[STAT]  Solana 1.4M Limit Margin: ${(1400000 - m.milkaCu).toLocaleString()} CUs remaining
-[DONE]  SUCCESS: All ${m.n} proofs verified atomically in a single block! 🎉`;
-      }, 700);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(g.tilt + g.angle);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, g.sizeX, g.sizeY, 0, 0, Math.PI * 2);
+        ctx.fillStyle = g.color;
+        ctx.fill();
+        ctx.restore();
+      }
+      requestAnimationFrame(animate);
     }
-
-    // Initialize with 5 proofs
-    updateUI(5);
+    animate();
   </script>
 </body>
 </html>
